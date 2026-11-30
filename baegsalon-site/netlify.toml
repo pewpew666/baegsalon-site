@@ -1,0 +1,22 @@
+# 배그살롱 클랜 홈페이지 · Netlify 설정
+# ---------------------------------------------------------------
+# GitHub에 이 폴더를 올리고 Netlify에서 저장소를 연결하면
+# index.html은 정적 페이지로, netlify/functions/members.mjs는
+# /.netlify/functions/members 주소의 서버리스 함수로 배포됩니다.
+#
+# ⚠️ 폴더를 그냥 끌어다 놓는(drag & drop) 배포에서는
+#    Netlify Functions가 함께 배포되지 않습니다. 꼭 GitHub 연동
+#    또는 Netlify CLI(netlify deploy --prod)로 배포해 주세요.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# 실시간 명단 API는 함수가 직접 Cache-Control 헤더를 내려줍니다.
+# (정상 응답 60초 캐시 / 설정 오류·에러 응답은 캐시하지 않음)
