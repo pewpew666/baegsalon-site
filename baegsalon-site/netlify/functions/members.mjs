@@ -30,6 +30,7 @@ export const DEFAULT_ROLE_NAMES = {
   ADMIN_ROLE_NAMES: "클랜장,운영진,관리자,매니저,Admin,Administrator,Manager,Staff,Owner",
   CLAN_ROLE_NAMES: "클랜원,클랜 멤버,클랜멤버,멤버,Clan,Clan Member,Member",
   SERVER_ROLE_NAMES: "서버원,서버 멤버,서버멤버,Server,Server Member,Guest,게스트",
+  HIDDEN_ROLE_NAMES: "Salon",
 };
 
 export class DiscordError extends Error {
@@ -131,6 +132,7 @@ export function categorizeMembers({ guild, roles, members, roleNames }) {
   const adminNames = parseNameList(roleNames?.ADMIN_ROLE_NAMES, DEFAULT_ROLE_NAMES.ADMIN_ROLE_NAMES);
   const clanNames = parseNameList(roleNames?.CLAN_ROLE_NAMES, DEFAULT_ROLE_NAMES.CLAN_ROLE_NAMES);
   const serverNames = parseNameList(roleNames?.SERVER_ROLE_NAMES, DEFAULT_ROLE_NAMES.SERVER_ROLE_NAMES);
+  const hiddenNames = parseNameList(roleNames?.HIDDEN_ROLE_NAMES, DEFAULT_ROLE_NAMES.HIDDEN_ROLE_NAMES);
 
   const admins = [];
   const clan = [];
@@ -152,10 +154,12 @@ export function categorizeMembers({ guild, roles, members, roleNames }) {
     const isAdminRole = roleNameList.some((name) => adminNames.has(name));
     const isClanRole = roleNameList.some((name) => clanNames.has(name));
     const isServerRole = roleNameList.some((name) => serverNames.has(name));
+    const isHiddenRole = roleNameList.some((name) => hiddenNames.has(name));
     const hasAdminBit =
       memberRoles.some((role) => hasAdminPermission(role.permissions)) ||
       memberHasAdminBit(member);
     const isAdmin = isOwner || isAdminRole || hasAdminBit;
+    if (!isAdmin && isHiddenRole) return;
 
     const entry = {
       id: user.id,
